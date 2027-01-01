@@ -79,14 +79,18 @@ public record FabricUser(ServerPlayer player) implements OnlineUser {
 
 //#if MC>=260102
     private Component getComponent(net.minecraft.network.chat.Component text) {
-        return GsonComponentSerializer.gson().deserialize(ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow().getAsString());
+        return GsonComponentSerializer.gson().deserialize(ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow().toString());
 //#elseif MC>=12107
 //$$ private Component getComponent(Text text) {
-//$$    return GsonComponentSerializer.gson().deserialize(TextCodecs.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow().getAsString());
+//$$    return GsonComponentSerializer.gson().deserialize(TextCodecs.CODEC.encodeStart(JsonOps.INSTANCE, text).getOrThrow().toString());
 //#else
 //$$ private Component getComponent(Text text) {
 //$$      return GsonComponentSerializer.gson().deserialize(Text.Serialization.toJsonString(text, new DynamicRegistryManager.ImmutableImpl(List.of())));
 //#endif
+    }
+
+    private Component translate(Component component) {
+        return component instanceof TranslatableComponent translatable ? translateKeys(translatable) : component;
     }
 
     private Component translateKeys(TranslatableComponent translatable) {
@@ -114,12 +118,7 @@ public record FabricUser(ServerPlayer player) implements OnlineUser {
 
         if (wantsJson) {
             Component original = getComponent(formatted);
-            Component transformed = original.children().stream().map(component -> {
-                if (component instanceof TranslatableComponent trans) {
-                    return translateKeys(trans);
-                }
-                return component;
-            }).collect(Component.toComponent()).mergeStyle(original);
+            Component transformed = translate(original).children(original.children().stream().map(this::translate).toList());
             response = GsonComponentSerializer.gson().serialize(transformed);
         } else {
             response = formatted.getString();

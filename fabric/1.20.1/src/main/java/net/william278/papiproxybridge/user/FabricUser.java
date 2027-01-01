@@ -55,6 +55,10 @@ public record FabricUser(ServerPlayerEntity player) implements OnlineUser {
         return GsonComponentSerializer.gson().deserialize(Text.Serializer.toJson(text));
     }
 
+    private Component translate(Component component) {
+        return component instanceof TranslatableComponent translatable ? translateKeys(translatable) : component;
+    }
+
     private Component translateKeys(TranslatableComponent translatable) {
         final String key = translatable.key();
         final @Nullable String translated = Objects.requireNonNullElse(
@@ -69,12 +73,7 @@ public record FabricUser(ServerPlayerEntity player) implements OnlineUser {
         FabricPAPIProxyBridge bridge = (FabricPAPIProxyBridge) plugin;
         Text formatted = bridge.formatPlaceholders(message.getFormatFor(), this, message.getMessage());
         Component original = getComponent(formatted);
-        Component transformed = original.children().stream().map(component -> {
-            if (component instanceof TranslatableComponent trans) {
-                return translateKeys(trans);
-            }
-            return component;
-        }).collect(Component.toComponent()).mergeStyle(original);
+        Component transformed = translate(original).children(original.children().stream().map(this::translate).toList());
         String response = wantsJson ? GsonComponentSerializer.gson().serialize(transformed) : formatted.getString();
         message.setMessage(response);
         this.sendMessage(plugin, message, wantsJson, false);
