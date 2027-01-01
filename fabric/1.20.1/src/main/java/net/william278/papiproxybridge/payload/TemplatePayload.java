@@ -19,11 +19,15 @@
 
 package net.william278.papiproxybridge.payload;
 
-import io.netty.buffer.Unpooled;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 @Getter
 @RequiredArgsConstructor
@@ -36,11 +40,16 @@ public abstract class TemplatePayload {
     }
 
     protected static void writeBytes(PacketByteBuf buf, byte[] v) {
-        buf.writeBytes(v);
+        // The byte[] overload returns a netty ByteBuf, which shading relocates away from Minecraft's own netty
+        try {
+            buf.writeBytes(new ByteArrayInputStream(v), v.length);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public PacketByteBuf getPacketByteBuf() {
-        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+        PacketByteBuf buf = PacketByteBufs.create();
         buf.writeIdentifier(getId());
         writeBytes(buf, bytes);
         return buf;
