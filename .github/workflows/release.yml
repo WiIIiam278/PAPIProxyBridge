@@ -56,10 +56,14 @@ jobs:
             fabric-26.1.2
             fabric-26.2
             fabric-26.3
+            fabric-26.4
+            fabric-26.4.1
             velocity
             bungeecord
           distro-groups: |
             spigot
+            fabric
+            fabric
             fabric
             fabric
             fabric
@@ -84,6 +88,8 @@ jobs:
             Fabric 26.1.2
             Fabric 26.2
             Fabric 26.3
+            Fabric 26.4
+            Fabric 26.4.1
             Velocity
             BungeeCord
           files: |
@@ -98,6 +104,8 @@ jobs:
             target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.1.2.jar
             target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.2.jar
             target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.3.jar
+            target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.4.jar
+            target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.4.1.jar
             target/PAPIProxyBridge-Velocity-${{ github.event.release.tag_name }}.jar
             target/PAPIProxyBridge-Bungee-${{ github.event.release.tag_name }}.jar
       - name: 'Spigot: Publish to Modrinth'
@@ -144,6 +152,15 @@ jobs:
             1.21.6
             1.21.7
             1.21.8
+            1.21.9
+            1.21.10
+            1.21.11
+            26.1.1
+            26.1.2
+            26.2
+            26.3
+            26.4
+            26.4.1
           java: 17
       - name: 'Fabric 1.20.1: Publish to Modrinth'
         uses: WiIIiam278/mc-publish@hangar
@@ -340,6 +357,46 @@ jobs:
             26.3
           java: 25
           fail-mode: fail
+      - name: 'Fabric 26.4: Publish to Modrinth'
+        uses: WiIIiam278/mc-publish@hangar
+        if: success()
+        with:
+          modrinth-id: bEIUEGTX
+          modrinth-featured: false
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-dependencies: |
+            placeholder-api | suggests | *
+          files-primary: target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.4.jar
+          name: PAPIProxyBridge (Fabric) v${{ github.event.release.tag_name }}
+          version: ${{ github.event.release.tag_name }}
+          version-type: release
+          changelog: ${{ github.event.release.body }}
+          loaders: |
+            fabric
+          game-versions: |
+            26.4
+          java: 25
+          fail-mode: fail
+      - name: 'Fabric 26.4.1: Publish to Modrinth'
+        uses: WiIIiam278/mc-publish@hangar
+        if: success()
+        with:
+          modrinth-id: bEIUEGTX
+          modrinth-featured: false
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-dependencies: |
+            placeholder-api | suggests | *
+          files-primary: target/PAPIProxyBridge-Fabric-${{ github.event.release.tag_name }}+mc.26.4.1.jar
+          name: PAPIProxyBridge (Fabric) v${{ github.event.release.tag_name }}
+          version: ${{ github.event.release.tag_name }}
+          version-type: release
+          changelog: ${{ github.event.release.body }}
+          loaders: |
+            fabric
+          game-versions: |
+            26.4.1
+          java: 25
+          fail-mode: fail
       - name: 'Bungee: Publish to Modrinth'
         uses: WiIIiam278/mc-publish@hangar
         if: success() || failure()
@@ -378,6 +435,18 @@ jobs:
             1.21.3
             1.21.4
             1.21.5
+            1.21.6
+            1.21.7
+            1.21.8
+            1.21.9
+            1.21.10
+            1.21.11
+            26.1.1
+            26.1.2
+            26.2
+            26.3
+            26.4
+            26.4.1
           java: 21
       - name: 'Velocity: Publish to Modrinth & Hangar'
         uses: WiIIiam278/mc-publish@hangar
@@ -424,5 +493,13 @@ jobs:
             1.21.6
             1.21.7
             1.21.8
+            1.21.9
+            1.21.10
+            1.21.11
+            26.1.1
+            26.1.2
+            26.2
             26.3
+            26.4
+            26.4.1
           java: 17
